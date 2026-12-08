@@ -15,7 +15,7 @@ A minimal dashboard for upcoming rocket launches. The next scheduled flight is f
 - [React 19](https://react.dev/)
 - [Tailwind CSS 4](https://tailwindcss.com/)
 - [Framer Motion](https://www.framer.com/motion/) for expand/collapse
-- [Cheerio](https://cheerio.js.org/) to parse the Spaceflight Now schedule page
+- Spaceflight Now’s public `upcoming.json` manifest (same feed as their launch schedule page)
 
 ## Getting started
 
@@ -44,7 +44,7 @@ No environment variables are required for the default setup. Copy `.env.example`
 
 ## Data
 
-Schedule HTML is fetched from Spaceflight Now and parsed on the server. The home page revalidates every hour (`revalidate = 3600`). Launches without a parseable time show **TBD**; launches in the past show **PAST**.
+The upcoming manifest JSON is fetched from Spaceflight Now on the server. The home page revalidates every hour (`revalidate = 3600`). Launches without a known liftoff time show **TBD**; launches in the past show **PAST**.
 
 ## Project layout
 
