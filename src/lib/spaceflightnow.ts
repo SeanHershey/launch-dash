@@ -1,3 +1,5 @@
+import { env } from "~/env";
+
 export type SpaceflightNowLaunch = {
   mission: string;
   date: string;
@@ -10,15 +12,14 @@ export type SpaceflightNowLaunch = {
 export const SPACEFLIGHT_NOW_LAUNCH_SCHEDULE_URL =
   "https://spaceflightnow.com/launch-schedule/";
 
-const UPCOMING_MANIFEST_URL =
-  "https://spaceflightnow.com/wp-content/uploads/sfn-launch/upcoming.json";
+const SFN_UPCOMING_API_BASE =
+  "https://spaceflightnow.com/wp-json/sfn/v1/upcoming";
 
-const FETCH_HEADERS: HeadersInit = {
-  Accept: "application/json",
-  Referer: SPACEFLIGHT_NOW_LAUNCH_SCHEDULE_URL,
-  "User-Agent":
-    "LaunchDash/1.0 (personal launch countdown; spaceflightnow.com/launch-schedule)",
-};
+/** Site visitor cookie set on spaceflightnow.com pages; required for server fetches past Cloudflare. */
+const DEFAULT_SFN_SITE_VISITOR = "5e37c3b0f5681ee083aa1dbe";
+
+const FETCH_USER_AGENT =
+  "Mozilla/5.0 (compatible; LaunchDash/1.0; +https://spaceflightnow.com/launch-schedule/)";
 
 type ManifestLaunchSite = {
   pad?: string | null;
@@ -43,6 +44,10 @@ type ManifestLaunch = {
 type UpcomingManifest = {
   launches?: ManifestLaunch[];
 };
+
+function sfnSiteVisitorCookie(): string {
+  return env.SFN_SV ?? DEFAULT_SFN_SITE_VISITOR;
+}
 
 function formatMission(launch: ManifestLaunch): string {
   const vehicle = launch.vehicle?.trim() ?? "";
@@ -132,8 +137,13 @@ function mapManifestLaunch(launch: ManifestLaunch): SpaceflightNowLaunch {
 export async function getUpcomingLaunches(
   count = 25,
 ): Promise<SpaceflightNowLaunch[]> {
-  const response = await fetch(UPCOMING_MANIFEST_URL, {
-    headers: FETCH_HEADERS,
+  const url = `${SFN_UPCOMING_API_BASE}?limit=${count}`;
+  const response = await fetch(url, {
+    headers: {
+      Accept: "application/json",
+      "User-Agent": FETCH_USER_AGENT,
+      Cookie: `sfn_sv=${sfnSiteVisitorCookie()}`,
+    },
     next: { revalidate: 3600 },
   });
 
